@@ -1,12 +1,12 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// The Last Light: a point-and-click adventure for the make.fun bounty of the same name.
+// Mira, keeper-in-training at Tanjung Bay, must relight the beacon before dawn. The game
+// lives in game/ as plain static files a desktop browser loads offline (game/index.html
+// and its ES modules, no library and no network request), and this program hands it in.
+// It copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
+// Before handing in, it checks the four named screenshots and the game's index page
+// are present, so a missing shot or a missing page stops the hand-in here instead of
+// reaching the judge as a silent empty entry.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -31,6 +31,31 @@ if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), joi
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
 // files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
 // screenshots/ and dossier.json).
+const LAST_LIGHT_SHOTS = ['1-start.jpg', '2-play.jpg', '3-puzzle.jpg', '4-end.jpg'];
+
+function lastLightHandinCheck(): void {
+  const foundShots = LAST_LIGHT_SHOTS.filter((name) => existsSync(join(here, 'screenshots', name)));
+  const indexFound = existsSync(join(here, 'game', 'index.html'));
+  const storyFound = existsSync(join(here, 'game', 'src', 'story.js'));
+  let gameEntries = 0;
+  try {
+    gameEntries = readdirSync(join(here, 'game'), { recursive: true }).length;
+  } catch {
+    gameEntries = 0;
+  }
+  const missingShots = LAST_LIGHT_SHOTS.filter((name) => !foundShots.includes(name));
+  console.log(
+    `The Last Light hand-in: ${gameEntries} game entries, ${foundShots.length} of ${LAST_LIGHT_SHOTS.length} screenshots, index ${indexFound ? 'found' : 'missing'}, story ${storyFound ? 'found' : 'missing'}`,
+  );
+  if (!indexFound) throw new Error('The Last Light hand-in stops: game/index.html is missing');
+  if (!storyFound) throw new Error('The Last Light hand-in stops: game/src/story.js is missing');
+  if (missingShots.length > 0) {
+    throw new Error(`The Last Light hand-in stops: missing screenshot ${missingShots.join(', ')}`);
+  }
+}
+
+lastLightHandinCheck();
+
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
